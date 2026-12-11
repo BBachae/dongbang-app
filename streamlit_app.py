@@ -13,7 +13,7 @@ from views import home, reserve, schedule, tea, requests_view, sharing, admin, d
 
 st.set_page_config(page_title=C.APP_TITLE, page_icon=C.APP_ICON, layout="wide")
 
-# 일반 메뉴 (로그인 없이 보는 화면. 대시보드만 들어가면 운영진 코드를 물어봄)
+# 일반 메뉴 (로그인 없이 보는 화면)
 MAIN_PAGES = {
     "🏠 오늘의 동아리방": home.render,
     "🪑 좌석 예약": reserve.render,
@@ -21,12 +21,12 @@ MAIN_PAGES = {
     "🍃 차 재고": tea.render,
     "🙋 요청 & 투표": requests_view.render,
     "🎁 나눔": sharing.render,
-    "📊 대시보드": dashboard.render,
     "ℹ️ 앱 소개 & 사용법": about.render,
 }
-# 운영진 메뉴 (구분선 아래 따로)
+# 운영진 메뉴 (구분선 아래 따로, 들어가면 운영진 코드를 물어봄)
 ADMIN_PAGES = {
     "🔐 운영진 모드": admin.render,
+    "📊 대시보드": dashboard.render,
 }
 PAGES = {**MAIN_PAGES, **ADMIN_PAGES}
 
