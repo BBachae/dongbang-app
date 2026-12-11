@@ -6,7 +6,9 @@
 다른 파일에서는 read_table(), append_row(), write_table()만 쓰면 되고,
 실제로 어디에 저장되는지는 신경 쓰지 않아도 된다.
 """
+import json
 import os
+
 import pandas as pd
 import streamlit as st
 
@@ -34,9 +36,21 @@ DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 
 def _use_sheets() -> bool:
     try:
-        return "gcp_service_account" in st.secrets and "sheet_url" in st.secrets
+        has_key = "gcp_service_account" in st.secrets or "gcp_service_account_json" in st.secrets
+        return has_key and "sheet_url" in st.secrets
     except Exception:  # secrets.toml 파일이 아예 없을 때
         return False
+
+
+def _service_account_info() -> dict:
+    """서비스 계정 키를 secrets에서 읽는다.
+
+    - gcp_service_account_json: 다운로드한 키 파일(JSON) 내용을 통째로 붙여 넣은 경우
+    - [gcp_service_account]: 키 값을 항목별로 옮겨 적은 경우
+    """
+    if "gcp_service_account_json" in st.secrets:
+        return json.loads(st.secrets["gcp_service_account_json"])
+    return dict(st.secrets["gcp_service_account"])
 
 
 def backend_name() -> str:
@@ -47,7 +61,7 @@ def backend_name() -> str:
 @st.cache_resource(show_spinner=False)
 def _spreadsheet():
     import gspread
-    gc = gspread.service_account_from_dict(dict(st.secrets["gcp_service_account"]))
+    gc = gspread.service_account_from_dict(_service_account_info())
     return gc.open_by_url(st.secrets["sheet_url"])
 
 
