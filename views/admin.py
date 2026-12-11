@@ -1,4 +1,4 @@
-"""🔐 운영진 페이지: 재고·일정·예약·요청·나눔 관리"""
+"""🔐 운영진 모드: 재고·일정·예약·요청·나눔 관리"""
 from datetime import date
 
 import pandas as pd
@@ -14,8 +14,8 @@ from utils import (admin_code, is_admin, now_str, today_kst, new_id, to_min, to_
 def login_box() -> bool:
     if is_admin():
         return True
-    st.header("🔐 운영진 페이지")
-    st.caption("운영진 코드를 입력하면 재고 업데이트, 일정 등록, 대시보드 등을 쓸 수 있어요.")
+    st.header("🔐 운영진 모드")
+    st.caption("운영진 코드를 입력하면 재고 업데이트, 일정 등록, 왼쪽 메뉴의 '대시보드' 등을 쓸 수 있어요.")
     with st.form("login"):
         code = st.text_input("운영진 코드", type="password")
         ok = st.form_submit_button("들어가기")
@@ -31,7 +31,7 @@ def login_box() -> bool:
 # ---------------- 재고 ----------------
 def inventory_update():
     st.subheader("🍃 오늘 재고 업데이트")
-    st.caption("상태만 골라서 저장하면 돼요. 저장할 때마다 날짜별 기록이 남아서 대시보드의 소진 분석에 쓰여요.")
+    st.caption("상태만 골라서 저장하면 돼요. 저장할 때마다 날짜별 기록이 남아서 대시보드의 재고 변화 그래프에 쓰여요.")
     teas = L.active_teas()
     if teas.empty:
         st.info("등록된 차가 없어요. '차 등록·관리' 탭에서 먼저 추가해 주세요.")
@@ -216,7 +216,7 @@ def reservation_manage():
                                   "name": "이름", "people": "인원", "status": "상태", "cancel_reason": "취소 사유"}),
                  hide_index=True, width="stretch")
     n_people = sum(L._int(x, 1) for x in day.loc[day["status"] == L.ACTIVE, "people"])
-    st.caption(f"이 날 예약 {int((day['status'] == L.ACTIVE).sum())}건 · 총 {n_people}명")
+    st.caption(f"이 날 총 {n_people}명")
 
 
 # ---------------- 요청 ----------------
@@ -304,11 +304,11 @@ def render():
     if not login_box():
         return
     top = st.columns([5, 1])
-    top[0].header("🔐 운영진 페이지")
+    top[0].header("🔐 운영진 모드")
     if top[1].button("로그아웃"):
         st.session_state["is_admin"] = False
         st.rerun()
-    tabs = st.tabs(["재고 업데이트", "차 등록·관리", "일정 등록", "예약 현황", "요청 관리", "나눔 관리", "데이터"])
+    tabs = st.tabs(["재고 업데이트", "차 등록·관리", "일정 등록·관리", "예약 현황", "요청 관리", "나눔 관리", "데이터"])
     with tabs[0]:
         inventory_update()
     with tabs[1]:

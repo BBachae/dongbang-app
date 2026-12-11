@@ -71,8 +71,7 @@ def render():
     seat_hours = sum((to_min(b) - to_min(a)) / 60 * L._int(p, 1)
                      for a, b, p in zip(used["start"], used["end"], used["people"]))
     open_hours = (C.CLOSE_MIN - C.OPEN_MIN) / 60 * C.TOTAL_SEATS * period
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric("예약 건수", f"{len(used)}건")
+    c2, c3, c4 = st.columns(3)
     c2.metric("이용 인원", f"{people_total}명")
     c3.metric("평균 좌석 이용률", f"{seat_hours / open_hours * 100:.1f}%" if open_hours else "-",
               help="(이용 인원 × 이용 시간) ÷ (좌석 수 × 운영 시간 × 일수)")
@@ -102,16 +101,17 @@ def render():
                        f"하루 중 평균적으로 가장 한산한 시간: **{quiet}**")
 
             daily = (used.assign(people=used["people"].apply(lambda p: L._int(p, 1)))
-                     .groupby("date").agg(예약=("res_id", "count"), 인원=("people", "sum")).reset_index())
-            fig2 = px.line(daily, x="date", y=["예약", "인원"], markers=True,
-                           labels={"date": "날짜", "value": "수", "variable": ""})
-            fig2.update_layout(height=280, margin=dict(l=10, r=10, t=30, b=10), title="날짜별 예약·이용 인원")
+                     .groupby("date").agg(인원=("people", "sum")).reset_index())
+            fig2 = px.line(daily, x="date", y="인원", markers=True,
+                           labels={"date": "날짜", "인원": "이용 인원(명)"})
+            fig2.update_layout(height=280, margin=dict(l=10, r=10, t=30, b=10), title="날짜별 이용 인원")
             st.plotly_chart(fig2, width="stretch")
 
-            wd = used.assign(요일=used["date"].apply(lambda d: WEEKDAYS[date.fromisoformat(d).weekday()]))
-            wd = wd.groupby("요일").size().reindex(WEEKDAYS, fill_value=0).reset_index(name="예약 건수")
-            fig3 = px.bar(wd, x="요일", y="예약 건수", color_discrete_sequence=["#1D9E75"])
-            fig3.update_layout(height=260, margin=dict(l=10, r=10, t=30, b=10), title="요일별 예약 건수")
+            wd = used.assign(요일=used["date"].apply(lambda d: WEEKDAYS[date.fromisoformat(d).weekday()]),
+                             인원=used["people"].apply(lambda p: L._int(p, 1)))
+            wd = wd.groupby("요일")["인원"].sum().reindex(WEEKDAYS, fill_value=0).reset_index(name="이용 인원")
+            fig3 = px.bar(wd, x="요일", y="이용 인원", color_discrete_sequence=["#1D9E75"])
+            fig3.update_layout(height=260, margin=dict(l=10, r=10, t=30, b=10), title="요일별 이용 인원")
             st.plotly_chart(fig3, width="stretch")
 
     # ---------- 차 재고 ----------
