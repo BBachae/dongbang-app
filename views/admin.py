@@ -127,14 +127,14 @@ def tea_manage():
         st.rerun()
 
     st.divider()
-    st.subheader("🗂️ 차 목록에서 내리기")
+    st.subheader("🗂️ 차 목록에서 삭제하기")
     names = {r["tea_id"]: f"{r['name']} ({r['category']})" for _, r in teas.iterrows()}
-    tid = st.selectbox("내릴 차", list(names), format_func=names.get)
-    if st.button("목록에서 내리기"):
+    tid = st.selectbox("삭제할 차", list(names), format_func=names.get)
+    if st.button("목록에서 삭제하기"):
         full = S.read_table("inventory")
         full.loc[full["tea_id"] == tid, "active"] = "N"
         S.write_table("inventory", full)
-        flash(f"{names[tid]}을(를) 목록에서 내렸어요.")
+        flash(f"{names[tid]}을(를) 목록에서 삭제했어요.")
         st.rerun()
 
 
@@ -284,19 +284,10 @@ def sharing_manage():
 
 # ---------------- 데이터 ----------------
 def data_manage():
-    from sample_data import seed_sample_data
     st.subheader("🗄️ 데이터")
     st.write(f"현재 저장소: **{S.backend_name()}**")
     if st.button("🔄 최신 데이터 다시 불러오기"):
         S.refresh()
-        st.rerun()
-    st.divider()
-    st.markdown("**시연용 샘플 데이터 넣기**")
-    st.caption("차 목록, 지난 30일 예약·재고 기록, 일정, 요청, 나눔 예시를 넣어요. "
-               "대시보드 기능을 확인할 때 쓰고, 실제 운영 전에는 시트에서 지우면 돼요.")
-    if st.button("샘플 데이터 넣기"):
-        n = seed_sample_data()
-        flash(f"샘플 데이터 {n}줄을 넣었어요.")
         st.rerun()
 
 
@@ -308,7 +299,7 @@ def render():
     if top[1].button("로그아웃"):
         st.session_state["is_admin"] = False
         st.rerun()
-    tabs = st.tabs(["재고 업데이트", "차 등록·관리", "일정 등록·관리", "예약 현황", "요청 관리", "나눔 관리", "데이터"])
+    tabs = st.tabs(["재고 업데이트", "차 등록·관리·삭제", "일정 등록·관리", "예약 현황", "요청 관리", "나눔 관리", "데이터"])
     with tabs[0]:
         inventory_update()
     with tabs[1]:
