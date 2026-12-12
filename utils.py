@@ -87,7 +87,7 @@ def check_identity(student_id: str, name: str):
     return None
 
 
-PRIVACY_NOTE = ("입력한 학번과 이름은 다른 회원에게 보이지 않고 운영진만 확인하며, "
+PRIVACY_NOTE = ("(필수체크) 입력한 학번과 이름은 다른 회원에게 보이지 않고 운영진만 확인하며, "
                 "중복 방지와 본인 확인에만 사용합니다.")
 
 
