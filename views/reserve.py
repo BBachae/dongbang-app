@@ -113,7 +113,7 @@ def render():
             if mine.empty:
                 st.info("오늘 이후 예약 내역이 없어요.")
             for idx, r in mine.iterrows():
-                label = f"**{r['date']} {r['start']}~{r['end']}** · `{r['res_id']}`"
+                label = f"**{r['date']} {r['start']}\\~{r['end']}** · `{r['res_id']}`"
                 c1, c2 = st.columns([4, 1])
                 if r["status"] == L.ACTIVE:
                     c1.markdown(f"✅ {label}")
